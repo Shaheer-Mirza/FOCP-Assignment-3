@@ -31,6 +31,7 @@ int resulting_image_display_choice();
 int resulting_image_display_pixels();
 int resulting_image_display_matrix();
 int apply_convolution(int image[height + 2][width + 2], int result_image[height][width], int kernel[3][3]);
+int kernel_reversal(int kernel[3][3]);
 
 
 int main_menu() {
@@ -177,7 +178,19 @@ int creation_of_intermediate_image(){
 
 	}
 
+
+	//The vertices:
+
+	intermediate_image[0][0] = (intermediate_image[1][0] + intermediate_image[0][1] + intermediate_image[1][1])/3 ;// Top left vertex
+	intermediate_image[0][width + 1] = (intermediate_image[0][width] + intermediate_image[1][width + 1] + intermediate_image[1][width]) / 3;// Top right vertex
+	intermediate_image[height + 1][0] = (intermediate_image[height][0] + intermediate_image[height + 1][1] + intermediate_image[height][1]) / 3;// Bottom left vertex
+	intermediate_image[height + 1][width + 1] = (intermediate_image[height + 1][width] + intermediate_image[height][width + 1] + intermediate_image[height][width]) / 3;// Bottom right vertex
+
+
+
 	// Display the intermediate image as pixels
+
+
 
 	do {
 
@@ -379,6 +392,8 @@ int apply_convolution(int image[height + 2][width + 2], int result[height][width
 		return 0;
 	}
 
+	kernel_reversal(kernel);
+
 	float sum = 0;
 	float value = 0;
 	for (int i = 0; i < height; i++) {
@@ -412,6 +427,20 @@ int apply_convolution(int image[height + 2][width + 2], int result[height][width
 	cout << "Convolution applied successfully." << endl;
 	convolution_applied = true;
 	system("pause");
+	return 0;
+}
+int kernel_reversal(int kernel[3][3]) {
+	int temp[3][3];
+	for (int i = 0; i < 3; i++) {
+		for (int j = 0; j < 3; j++) {
+			temp[i][j] = kernel[i][j];
+		}
+	}
+	for (int i = 0; i < 3; i++) {
+		for (int j = 0; j < 3; j++) {
+			kernel[i][j] = temp[2 - i][2 - j];
+		}
+	}
 	return 0;
 }
 
