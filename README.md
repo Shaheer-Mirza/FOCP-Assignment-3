@@ -1,14 +1,5 @@
 # CS-110: Fundamentals of Computer Programming
 
-## Assignment 3: Image Processing Using 2D Arrays
-
-**[CLO-2]** Solve given real-world problem by applying appropriate programming concepts and techniques  
-**Date:** 15/12/2026  
-**Class:** BESE-17 A  
-**Submitted by:** Shaheer Ahmad Mirza
-**Submitted to:** Dr. Momina Moetesum  
-**School of Electrical Engineering and Computer Science (SEECS)**  
-**National University of Sciences & Technology (NUST)**
 
 ## Project Documentation
 
