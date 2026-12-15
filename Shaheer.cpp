@@ -9,6 +9,9 @@ int intermediate_image[height + 2][width + 2] = {0};
 int result_image[height][width];
 int kernel[3][3] = {0};
 int filter_choice = 0;
+bool image_generated = false;
+bool filter_selected = false;
+bool convolution_applied = false;
 
 
 
@@ -21,8 +24,12 @@ int display_original_image_matrix(int image[height][width]);
 int display_original_image_choice(int image[height][width]);
 int select_filter();
 int averaging_filter(int image[height + 2][width + 2], int result[height][width]);
+int sharpening_filter(int image[height + 2][width + 2], int result[height][width]);
+int edge_detection_filter(int image[height + 2][width + 2], int result[height][width]);
 int creation_of_intermediate_image();
-int resulting_image_display();
+int resulting_image_display_choice();
+int resulting_image_display_pixels();
+int resulting_image_display_matrix();
 int apply_convolution(int image[height + 2][width + 2], int result_image[height][width], int kernel[3][3]);
 
 
@@ -86,6 +93,7 @@ int initialize_image(int array[height][width]) {
 	}
 
 	cout << "Random image generated successfully." << endl;
+	image_generated = true;
 	system("pause");
 	return 0;
 }
@@ -124,6 +132,13 @@ int display_original_image_matrix(int image[height][width]) {
 	return 0;
 }
 int display_original_image_choice(int image[height][width]) {
+
+	if (!image_generated) {
+		cout << "No image has been generated yet. Please generate an image first." << endl;
+		system("pause");
+		return 0;
+	}
+
 	cout << "Would you like to display the original image in pixels or as a matrix of numbers?" << endl;
 	cout << "1. Pixels" << endl;
 	cout << "2. Matrix" << endl;
@@ -140,6 +155,7 @@ int display_original_image_choice(int image[height][width]) {
 
 }
 int creation_of_intermediate_image(){
+	char show_intermediate_image_choice = 'a';
 	for (int i = 0; i < height; i++) { // Loop to create an intermediate image with a border of same pixel values around the original image
 		if (i == 0) {
 			for (int j = 0; j < width; j++) {// Loop to copy the first row of the original image to the first row of the intermediate image
@@ -163,18 +179,37 @@ int creation_of_intermediate_image(){
 
 	// Display the intermediate image as pixels
 
-	for (int i = 0; i < height + 2; i++) {
-		for (int j = 0; j < width + 2; j++) {
-			cout << "\033[48;2;" << intermediate_image[i][j] << ";" << intermediate_image[i][j] << ";" << intermediate_image[i][j] << "m  \033[0m";
+	do {
+
+		cout << "Would you like to display the intermediate image as pixels? (y/n): ";
+		cin >> show_intermediate_image_choice;
+
+		if (show_intermediate_image_choice != 'n' && show_intermediate_image_choice != 'N' && show_intermediate_image_choice != 'y' && show_intermediate_image_choice != 'Y') {
+			cout << "Invalid input. Please enter 'y' for yes or 'n' for no." << endl;
 		}
-		cout << endl;
-	}
+
+		if (show_intermediate_image_choice == 'y' || show_intermediate_image_choice == 'Y') {
+			for (int i = 0; i < height + 2; i++) {
+				for (int j = 0; j < width + 2; j++) {
+					cout << "\033[48;2;" << intermediate_image[i][j] << ";" << intermediate_image[i][j] << ";" << intermediate_image[i][j] << "m  \033[0m";
+				}
+				cout << endl;
+			}
+		}
+		system("pause");
+	} while (show_intermediate_image_choice != 'y' && show_intermediate_image_choice != 'n' && show_intermediate_image_choice != 'Y' && show_intermediate_image_choice != 'N');
 	return 0;
 }
 int select_filter() {
+	
+	if (!image_generated) {
+		cout << "No image has been generated yet. Please generate an image first." << endl;
+		system("pause");
+		return 0;
+	}
 
 	creation_of_intermediate_image();
-
+	system("cls");
 
 	cout << R"(
 		  ____    _____   _       _____    ____   _____ 
@@ -203,14 +238,15 @@ int select_filter() {
 		averaging_filter(intermediate_image, result_image);
 	}
 	else if (filter_choice == 2) {
-		// Code for sharpening filter
+		sharpening_filter(intermediate_image, result_image);
 	}
 	else if (filter_choice == 3) {
-		// Code for edge detection filter
+		edge_detection_filter(intermediate_image, result_image);
 	}
 	else {
 		cout << "Invalid choice. Please try again." << endl;
 	}
+	filter_selected = true;
 	return 0;
 }
 int averaging_filter(int image[height + 2][width + 2], int result_image[height][width]) {
@@ -225,7 +261,77 @@ int averaging_filter(int image[height + 2][width + 2], int result_image[height][
 
 	return 0;
 }
-int resulting_image_display() {
+int sharpening_filter(int image[height + 2][width + 2], int result_image[height][width]) {
+	for (int i = 0; i < 3; i++) {
+		for (int j = 0; j < 3; j++) {
+			if (i == 1 && j == 1) {
+				kernel[i][j] = 5;
+			}
+			else {
+				kernel[i][j] = -1;
+			}
+			if (((i == 0) || (i == 2)) && ((j == 0) || (j == 2))) {
+				kernel[i][j] = 0;
+			}
+		}
+	}
+	cout << "Sharpening filter selected." << endl;
+	system("pause");
+	return 0;
+}
+int edge_detection_filter(int image[height + 2][width + 2], int result_image[height][width]) {
+	for (int i = 0; i < 3; i++) {
+		for (int j = 0; j < 3; j++) {
+			if (i == 1 && j == 1) {
+				kernel[i][j] = 4;
+			}
+			else {
+				kernel[i][j] = -1;
+			}
+			if (((i == 0) || (i == 2)) && ((j == 0) || (j == 2))) {
+				kernel[i][j] = 0;
+			}
+		}
+	}
+	cout << "Edge detection filter selected." << endl;
+	system("pause");
+	return 0;
+}
+int resulting_image_display_choice() {
+
+	if (!image_generated) {
+		cout << "No image has been generated yet. Please generate an image first." << endl;
+		system("pause");
+		return 0;
+	}
+
+	if (!filter_selected) {
+		cout << "No filter has been selected yet. Please select a filter first." << endl;
+		system("pause");
+		return 0;
+	}
+
+	if (!convolution_applied) {
+		cout << "No convolution has been applied yet. Please apply a convolution first." << endl;
+		system("pause");
+		return 0;
+	}
+
+	cout << "Would you like to display the resulting image in pixels or as a matrix of numbers?" << endl;
+	cout << "1. Pixels" << endl;
+	cout << "2. Matrix" << endl;
+	cout << "Enter your choice: ";
+	int choice;
+	cin >> choice;
+	if (choice == 1) {
+		resulting_image_display_pixels();
+	}
+	else if (choice == 2) {
+		resulting_image_display_matrix();
+	}
+	return 0;
+}
+int resulting_image_display_pixels() {
 	cout << "Displaying the resulting image:" << endl;
 	for (int i = 0; i < height; i++) {
 		for (int j = 0; j < width; j++) {
@@ -236,7 +342,43 @@ int resulting_image_display() {
 	system("pause");
 	return 0;
 }
+int resulting_image_display_matrix() {
+	cout << "Displaying the resulting image as a matrix of numbers:" << endl;
+	for (int i = 0;i < height; i++) {
+		for (int j = 0;j < width;j++) {
+			if (i == 0 && j == 0)
+				cout << "[";
+			if (i == height - 1 && j == width - 1)
+				cout << "]";
+			if (j == 0 && i != 0 && i != height - 1)
+				cout << "|";
+			if (j == width - 1 && i != 0 && i != height - 1)
+				cout << "|";
+			if (i == 0 && j == width - 1)
+				cout << "]";
+			if (i == height - 1 && j == 0)
+				cout << "[";
+			cout << result_image[i][j] << " ";
+		}
+		cout << endl;
+	}
+	system("pause");
+	return 0;
+}
 int apply_convolution(int image[height + 2][width + 2], int result[height][width], int kernel[3][3]) {
+
+	if (!image_generated) {
+		cout << "No image has been generated yet. Please generate an image first." << endl;
+		system("pause");
+		return 0;
+	}
+
+	if (!filter_selected) {
+		cout << "No filter has been selected yet. Please select a filter first." << endl;
+		system("pause");
+		return 0;
+	}
+
 	float sum = 0;
 	float value = 0;
 	for (int i = 0; i < height; i++) {
@@ -268,6 +410,7 @@ int apply_convolution(int image[height + 2][width + 2], int result[height][width
 		}
 	}
 	cout << "Convolution applied successfully." << endl;
+	convolution_applied = true;
 	system("pause");
 	return 0;
 }
@@ -294,7 +437,7 @@ int  main() {
 			apply_convolution(intermediate_image, result_image, kernel);
 		}
 		else if (main_menu_choice == 5) {
-			resulting_image_display();
+			resulting_image_display_choice();
 		}
 	} while (main_menu_choice != 6);
 	return 0;
